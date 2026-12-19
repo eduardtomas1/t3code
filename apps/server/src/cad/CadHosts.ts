@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Loopback client for the SketchUp extension, and the discovery and plugin folders it shares with SketchUp outside T3's state.
+// oxlint-disable effecttsgo/node-builtin-import -- Loopback client for the SketchUp extension, and the discovery and plugin folders it shares with SketchUp outside T3's state.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeNet from "node:net";
@@ -125,6 +125,9 @@ const decodeDocumentList = Schema.decodeUnknownEffect(
 const decodeDocuments = (app: CadApp) => (value: unknown) =>
   decodeDocumentList(value).pipe(
     Effect.map((result) => result.documents),
+    Effect.tapError((cause) =>
+      Effect.logWarning("CAD bridge listed documents in an unexpected shape", { app, cause }),
+    ),
     Effect.mapError(
       () =>
         new CadError({
@@ -142,6 +145,9 @@ export const HOST_UNREADABLE = "HOST_UNREADABLE";
 
 const unwrapResponse = (raw: string, app: CadApp, diagnostics = "") =>
   decodeBridgeResponse(raw).pipe(
+    Effect.tapError((cause) =>
+      Effect.logWarning("CAD bridge sent an unreadable answer", { app, cause }),
+    ),
     Effect.mapError(
       () =>
         new CadError({

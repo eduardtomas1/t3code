@@ -9,6 +9,7 @@ import * as Stream from "effect/Stream";
 import { CadError, type CadHost } from "../../../cad/CadHosts.ts";
 import * as CadService from "../../../cad/CadService.ts";
 import * as ServerConfig from "../../../config.ts";
+import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -74,6 +75,17 @@ const missingSketchUp: CadHost = {
 
 type Client = McpInvocationContext.McpInvocationScope["client"];
 
+const threadsIn = (runtimeMode: "full-access" | "approval-required") =>
+  Layer.effect(
+    ThreadManagement.ThreadManagementService,
+    Effect.map(ThreadManagement.ThreadManagementService, (real) =>
+      ThreadManagement.ThreadManagementService.of({
+        ...real,
+        getThreadShell: () => Effect.succeed(liveThreadShell(threadId, { runtimeMode })),
+      }),
+    ),
+  ).pipe(Layer.provide(McpToolkitSupport.makeMcpTestBaseLayer({ name: "cad-handlers" })));
+
 // Paired below full access, so T3 fences what its work may change here.
 const linkedClient: Client = {
   sessionId: "link:laptop",
@@ -109,9 +121,7 @@ const run = (
       Layer.provideMerge(
         Layer.mergeAll(
           scope(client),
-          Layer.mock(ThreadManagement.ThreadManagementService)({
-            getThreadShell: () => Effect.succeed(liveThreadShell(threadId, { runtimeMode })),
-          }),
+          threadsIn(runtimeMode),
           CadService.layerWithHosts([fakeAutoCad(applied), missingSketchUp]).pipe(
             Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-cad-tools-" })),
           ),

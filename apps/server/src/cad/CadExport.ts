@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Copies drawings into a scratch folder, runs AutoCAD's console on them, and writes the results next to the designer's files.
+// oxlint-disable effecttsgo/node-builtin-import -- Copies drawings into a scratch folder, runs AutoCAD's console on them, and writes the results next to the designer's files.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";

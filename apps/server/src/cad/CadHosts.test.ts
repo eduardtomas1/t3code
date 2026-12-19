@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Drives the SketchUp connector against a real loopback bridge and its discovery files, and compares the embedded bridge sources with the files on disk.
+// oxlint-disable effecttsgo/node-builtin-import -- Drives the SketchUp connector against a real loopback bridge and its discovery files, and compares the embedded bridge sources with the files on disk.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";

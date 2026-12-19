@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off - a local smoke run reads and writes fixture files directly.
-// @effect-diagnostics globalConsole:off globalConsoleInEffect:off globalJsonInEffect:off globalDateInEffect:off - a local transcript, timed by the wall clock.
+// oxlint-disable effecttsgo/node-builtin-import -- a local smoke run reads and writes fixture files directly.
+// oxlint-disable effecttsgo/global-console, effecttsgo/global-console-in-effect, effecttsgo/global-date-in-effect -- a local transcript, timed by the wall clock.
 // Runs cad_export against the real headless AutoCAD on this computer: a DXF fixture to dwg, the
 // same DXF onto a template whose definitions must win, then png and pdf. Opt-in and local only;
 // it skips when accoreconsole is absent and never touches a running AutoCAD.
