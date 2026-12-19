@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Proposal ids and the append-only receipt log the designer can audit.
+// oxlint-disable effecttsgo/node-builtin-import -- Proposal ids and the append-only receipt log the designer can audit.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
@@ -220,6 +220,9 @@ const decodeWith =
   <S extends Schema.Top & { readonly DecodingServices: never }>(schema: S, app: CadApp) =>
   (value: unknown) =>
     Schema.decodeUnknownEffect(schema)(value).pipe(
+      Effect.tapError((cause) =>
+        Effect.logWarning("CAD bridge answered in an unexpected shape", { app, cause }),
+      ),
       Effect.mapError(
         () =>
           new CadError({

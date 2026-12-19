@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Drives cad_export against a fake AutoCAD console that reads its scripts and writes its outputs on disk.
+// oxlint-disable effecttsgo/node-builtin-import -- Drives cad_export against a fake AutoCAD console that reads its scripts and writes its outputs on disk.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

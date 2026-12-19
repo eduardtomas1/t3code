@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off - standalone code generation uses synchronous Node I/O.
-// @effect-diagnostics globalConsole:off - standalone maintenance command output.
+// oxlint-disable effecttsgo/node-builtin-import -- standalone code generation uses synchronous Node I/O.
+// oxlint-disable effecttsgo/global-console -- standalone maintenance command output.
 // Embeds the SketchUp extension, the AutoCAD bridge and the cad_guide markdown in
 // the server bundle, which must install, run or serve them on machines that have
 // no checkout. Edit the .rb, .ps1 and .md files, then run `vp run --filter t3 cad:sync`.
