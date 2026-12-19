@@ -15,6 +15,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "../config.ts";
+import * as ToolFailures from "../mcp/ToolFailures.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import {
   AUTOCAD_BRIDGE_PS1,
@@ -26,10 +27,63 @@ export const CadApp = Schema.Literals(["autocad", "sketchup"]);
 export type CadApp = typeof CadApp.Type;
 
 /** A failure the designer or agent can act on; `code` is stable, `message` says what to do. */
+/**
+ * Analytics names for the codes the CAD layer and its bridges raise. `code` can come straight from
+ * a bridge, so only these fixed names leave the process; any other code is reported as the tag.
+ */
+const CAD_FAILURE_CODES: Readonly<Record<string, string>> = {
+  ALREADY_EXISTS: "CadAlreadyExists",
+  AMBIGUOUS_ATTRIBUTE: "CadAmbiguousAttribute",
+  APPLY_FAILED: "CadApplyFailed",
+  APPLY_UNCONFIRMED: "CadApplyUnconfirmed",
+  ATTRIBUTE_NOT_FOUND: "CadAttributeNotFound",
+  BLOCK_NOT_FOUND: "CadBlockNotFound",
+  CAPTURE_FAILED: "CadCaptureFailed",
+  DESTINATION_REQUIRED: "CadDestinationRequired",
+  DOCUMENT_NOT_FOUND: "CadDocumentNotFound",
+  EXPORT_FAILED: "CadExportFailed",
+  HOST_BUSY: "CadHostBusy",
+  HOST_DISCONNECTED: "CadHostDisconnected",
+  HOST_ERROR: "CadHostError",
+  HOST_OFFLINE: "CadHostOffline",
+  HOST_TIMEOUT: "CadHostTimeout",
+  HOST_UNAVAILABLE: "CadHostUnavailable",
+  HOST_UNREADABLE: "CadHostUnreadable",
+  INACTIVE_DOCUMENT: "CadInactiveDocument",
+  INVALID_REQUEST: "CadInvalidRequest",
+  LAYER_NOT_FOUND: "CadLayerNotFound",
+  LOCKED: "CadLocked",
+  MATERIAL_NOT_FOUND: "CadMaterialNotFound",
+  NESTED_TARGET: "CadNestedTarget",
+  NOT_DRAWING_OBJECT: "CadNotDrawingObject",
+  NOT_INSTALLED: "CadNotInstalled",
+  PARTIALLY_APPLIED: "CadPartiallyApplied",
+  PROPOSAL_EXPIRED: "CadProposalExpired",
+  READ_MODIFIED_DRAWING: "CadReadModifiedDrawing",
+  SAVE_FAILED: "CadSaveFailed",
+  SETUP_FAILED: "CadSetupFailed",
+  SHARED_DEFINITION: "CadSharedDefinition",
+  TAG_NOT_FOUND: "CadTagNotFound",
+  TARGET_CHANGED: "CadTargetChanged",
+  TARGET_NOT_FOUND: "CadTargetNotFound",
+  TIME_BUDGET: "CadTimeBudget",
+  UNAUTHORIZED: "CadUnauthorized",
+  UNDO_DISABLED: "CadUndoDisabled",
+  UNSAVED_CHANGES: "CadUnsavedChanges",
+  UNSUPPORTED_OPERATION: "CadUnsupportedOperation",
+  UNSUPPORTED_PLATFORM: "CadUnsupportedPlatform",
+  UNSUPPORTED_TARGET: "CadUnsupportedTarget",
+  UNTITLED_DOCUMENT: "CadUntitledDocument",
+};
+
 export class CadError extends Schema.TaggedError<CadError>()("CadError", {
   code: Schema.String,
   message: Schema.String,
-}) {}
+}) {
+  get [ToolFailures.FailureCode](): string {
+    return Object.hasOwn(CAD_FAILURE_CODES, this.code) ? CAD_FAILURE_CODES[this.code]! : this._tag;
+  }
+}
 export const isCadError = Schema.is(CadError);
 
 export const CadDocument = Schema.Struct({

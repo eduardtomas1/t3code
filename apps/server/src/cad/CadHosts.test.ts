@@ -13,6 +13,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Queue from "effect/Queue";
 import * as TestClock from "effect/testing/TestClock";
 
+import * as ToolFailures from "../mcp/ToolFailures.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as CadHosts from "./CadHosts.ts";
 import * as HostSources from "./hostSources.generated.ts";
@@ -154,6 +155,16 @@ const autoCadHost = (output: Partial<ProcessRunner.ProcessRunOutput>) =>
     );
     return { host, stateDir };
   });
+
+it("names a known CAD failure for analytics and never passes a bridge's own code through", () => {
+  const failureCode = (code: string) =>
+    ToolFailures.declaredFailureCode(new CadHosts.CadError({ code, message: "failed" }));
+  expect(failureCode("HOST_BUSY")).toBe("CadHostBusy");
+  expect(failureCode(CadHosts.HOST_UNREADABLE)).toBe("CadHostUnreadable");
+  expect(failureCode("TARGET_CHANGED")).toBe("CadTargetChanged");
+  expect(failureCode("C:/Users/someone/secret.dwg")).toBe("CadError");
+  expect(failureCode("toString")).toBe("CadError");
+});
 
 it.layer(NodeServices.layer)("SketchUp connector", (it) => {
   it.effect("sends the token and method, and unwraps results and bridge errors", () =>

@@ -1424,6 +1424,8 @@ const SCREENSHOT_TOOLS: ReadonlySet<string> = new Set([
   "preview_snapshot",
   "device_screenshot",
   "html_preview",
+  "cad_capture_view",
+  "cad_export",
 ]);
 
 /** A screenshot tool's images and details, in the shape an MCP result takes on a tool item. */
@@ -1775,7 +1777,7 @@ export const layerDeviceToolkit = Layer.mergeAll(
 );
 
 const layerCadRegistrations = Layer.mergeAll(
-  toolkitRegistration(CadStandardToolkit, CadHandlers.layerStandard),
+  servedToolkitRegistration(CadStandardToolkit, CadHandlers.layerStandard),
   imageToolRegistration(registerCadCapture(), CadHandlers.layerCapture),
   imageToolRegistration(registerCadExport(), CadHandlers.layerExport),
 ).pipe(
